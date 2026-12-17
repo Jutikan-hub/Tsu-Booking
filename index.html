@@ -178,9 +178,9 @@
     }
 
     .btn-sm {
-      min-height: 36px;
-      padding: 0 12px;
-      font-size: 0.84rem;
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 0.8rem;
       border-radius: 8px;
     }
 
@@ -271,7 +271,7 @@
       position: absolute;
       top: 52px;
       right: 0;
-      width: min(360px, 90vw);
+      width: min(380px, 92vw);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -286,20 +286,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--surface-soft);
+      flex-wrap: wrap;
     }
 
     .notif-dd-list {
-      max-height: 320px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
     .notif-dd-item {
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
-      cursor: pointer;
       transition: background 0.12s;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .notif-dd-item.unread {
@@ -308,6 +312,11 @@
 
     .notif-dd-item:last-child {
       border-bottom: none;
+    }
+
+    .notif-item-body {
+      flex: 1;
+      cursor: pointer;
     }
 
     /* User pill */
@@ -1008,8 +1017,11 @@
           </button>
           <div class="notif-dropdown hidden" id="notif-dropdown">
             <div class="notif-dd-head">
-              <strong style="font-size:0.9rem;">แจ้งเตือนการจอง (Real-time)</strong>
-              <button type="button" class="btn btn-sm btn-soft" id="btn-mark-all-read">อ่านทั้งหมด</button>
+              <strong style="font-size:0.88rem;">แจ้งเตือนการจอง (เก็บถาวร)</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn btn-sm btn-soft" id="btn-mark-all-read">อ่านแล้ว</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-dd-clear-all">ลบทั้งหมด</button>
+              </div>
             </div>
             <div class="notif-dd-list" id="notif-dd-list"></div>
           </div>
@@ -1121,7 +1133,7 @@
           <div class="summary-row"><span>เวลา</span><strong id="sum-time">-</strong></div>
           <div class="summary-row"><span>ผู้จอง</span><strong id="sum-user">ทั่วไป (Guest)</strong></div>
           <div style="margin-top:14px;padding:12px;background:var(--surface-soft);border-radius:10px;font-size:0.82rem;color:var(--text-muted);">
-            ระบบจะแจ้งเตือนคุณเมื่อจองสำเร็จ และแจ้งเตือนแบบเรียลไทม์ทันทีเมื่ออาจารย์หรือแอดมินตอบรับหรือยกเลิกคิวของคุณ
+            ทุกการจองจะส่งแจ้งเตือนเข้าบัญชี admin และเก็บไว้ไม่หายเมื่อรีเฟรช จนกว่าจะกดลบออกเอง
           </div>
         </aside>
       </div>
@@ -1304,8 +1316,11 @@
 
       <div class="card hidden" id="admin-panel-notifications">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <span class="badge-live"><span class="dot-live"></span>รับแจ้งเตือนทุกการจองของทุก User (Real-time)</span>
-          <button type="button" class="btn btn-sm btn-soft" id="btn-admin-mark-all">ทำเครื่องหมายอ่านทั้งหมด</button>
+          <span class="badge-live"><span class="dot-live"></span>เก็บถาวรไม่หายเมื่อรีเฟรช จนกว่าจะกดลบ</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-soft" id="btn-admin-mark-all">ทำเครื่องหมายอ่านทั้งหมด</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-admin-clear-all">ลบแจ้งเตือนทั้งหมด</button>
+          </div>
         </div>
         <div id="admin-notif-list"></div>
       </div>
@@ -1431,6 +1446,7 @@
         SESSION: 'tsu_session_v5',
         BOOKINGS: 'tsu_bookings_v5',
         ADMIN_NOTIFS: 'tsu_admin_notifs_v5',
+        DELETED_NOTIFS: 'tsu_deleted_notif_ids_v5',
         USER_NOTIFS: 'tsu_user_notifs_v5'
       };
 
@@ -1461,7 +1477,15 @@
 
       var currentUser = Storage.get(KEYS.SESSION, null);
       var bookings = Storage.get(KEYS.BOOKINGS, []);
-      var adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, []);
+      var deletedNotifIds = Storage.get(KEYS.DELETED_NOTIFS, []);
+      var deletedNotifMap = {};
+      deletedNotifIds.forEach(function (id) { deletedNotifMap[id] = true; });
+
+      var adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, []).filter(function (n) {
+        return n && n.id && !deletedNotifMap[n.id];
+      });
+      Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+
       var seenAdminNotifIds = {};
       var seenUserEventIds = {};
       var currentView = 'booking';
@@ -1565,18 +1589,61 @@
         } catch (e) {}
       }
 
+      function saveDeletedNotifIds(ids) {
+        deletedNotifIds = ids.slice();
+        deletedNotifMap = {};
+        deletedNotifIds.forEach(function (id) { deletedNotifMap[id] = true; });
+        Storage.set(KEYS.DELETED_NOTIFS, deletedNotifIds);
+      }
+
+      function deleteNotificationById(notifId) {
+        if (!isAdminOrDev() || !notifId) return;
+        if (!deletedNotifMap[notifId]) {
+          deletedNotifIds.push(notifId);
+          deletedNotifMap[notifId] = true;
+          Storage.set(KEYS.DELETED_NOTIFS, deletedNotifIds);
+        }
+        adminNotifs = adminNotifs.filter(function (n) { return n.id !== notifId; });
+        Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+        window.dispatchEvent(new CustomEvent('tsu-delete-notif', { detail: { id: notifId } }));
+        broadcast({ type: 'NOTIF_DELETED', id: notifId });
+        renderAdminNotifications();
+        showToast('ลบการแจ้งเตือนแล้ว', 'รายการแจ้งเตือนถูกลบออกเรียบร้อยแล้ว', 'info');
+      }
+
+      function clearAllNotifications() {
+        if (!isAdminOrDev()) return;
+        var allIds = adminNotifs.map(function (n) { return n.id; }).filter(Boolean);
+        allIds.forEach(function (id) {
+          if (!deletedNotifMap[id]) {
+            deletedNotifIds.push(id);
+            deletedNotifMap[id] = true;
+          }
+        });
+        Storage.set(KEYS.DELETED_NOTIFS, deletedNotifIds);
+        adminNotifs = [];
+        Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+        window.dispatchEvent(new CustomEvent('tsu-clear-all-notifs', { detail: { ids: allIds } }));
+        broadcast({ type: 'NOTIFS_CLEARED', ids: allIds });
+        renderAdminNotifications();
+        showToast('ลบแจ้งเตือนทั้งหมดแล้ว', 'จะไม่กลับมาอีกเมื่อรีเฟรชหน้า', 'info');
+      }
+
       /* ================= REAL-TIME EVENT HANDLING ================= */
       function handleRealtimePayload(payload) {
         if (!payload || !payload.type) return;
 
         if (payload.type === 'NEW_BOOKING') {
           bookings = Storage.get(KEYS.BOOKINGS, bookings);
-          adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, adminNotifs);
+          var rawNotifs = Storage.get(KEYS.ADMIN_NOTIFS, adminNotifs).filter(function (n) {
+            return n && n.id && !deletedNotifMap[n.id];
+          });
+          adminNotifs = rawNotifs;
           renderSlots();
           renderLiveBoard();
           if (isAdminOrDev()) {
             var n = payload.notif;
-            if (n && !seenAdminNotifIds[n.id]) {
+            if (n && n.id && !deletedNotifMap[n.id] && !seenAdminNotifIds[n.id]) {
               seenAdminNotifIds[n.id] = true;
               showToast('มีการจองคิวใหม่', n.message, 'info');
               playChime();
@@ -1616,8 +1683,35 @@
         }
 
         if (payload.type === 'NOTIFS_READ' && isAdminOrDev()) {
-          adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, adminNotifs);
+          adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, adminNotifs).filter(function (n) {
+            return n && n.id && !deletedNotifMap[n.id];
+          });
           renderAdminNotifications();
+        }
+
+        if (payload.type === 'NOTIF_DELETED' && payload.id) {
+          if (!deletedNotifMap[payload.id]) {
+            deletedNotifIds.push(payload.id);
+            deletedNotifMap[payload.id] = true;
+            Storage.set(KEYS.DELETED_NOTIFS, deletedNotifIds);
+          }
+          adminNotifs = adminNotifs.filter(function (n) { return n.id !== payload.id; });
+          Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+          if (isAdminOrDev()) renderAdminNotifications();
+        }
+
+        if (payload.type === 'NOTIFS_CLEARED') {
+          var ids = Array.isArray(payload.ids) ? payload.ids : adminNotifs.map(function (n) { return n.id; });
+          ids.forEach(function (id) {
+            if (id && !deletedNotifMap[id]) {
+              deletedNotifIds.push(id);
+              deletedNotifMap[id] = true;
+            }
+          });
+          Storage.set(KEYS.DELETED_NOTIFS, deletedNotifIds);
+          adminNotifs = [];
+          Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+          if (isAdminOrDev()) renderAdminNotifications();
         }
       }
 
@@ -1628,6 +1722,14 @@
       }
 
       window.addEventListener('storage', function (e) {
+        if (e.key === KEYS.DELETED_NOTIFS) {
+          deletedNotifIds = Storage.get(KEYS.DELETED_NOTIFS, []);
+          deletedNotifMap = {};
+          deletedNotifIds.forEach(function (id) { deletedNotifMap[id] = true; });
+          adminNotifs = adminNotifs.filter(function (n) { return n && n.id && !deletedNotifMap[n.id]; });
+          Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+          if (isAdminOrDev()) renderAdminNotifications();
+        }
         if (e.key === KEYS.BOOKINGS) {
           bookings = Storage.get(KEYS.BOOKINGS, []);
           renderSlots();
@@ -1635,17 +1737,21 @@
           renderMyBookings();
           if (isAdminOrDev()) renderAdminPanel();
         }
-        if (e.key === KEYS.ADMIN_NOTIFS && isAdminOrDev()) {
-          var latest = Storage.get(KEYS.ADMIN_NOTIFS, []);
-          latest.forEach(function (n) {
-            if (!seenAdminNotifIds[n.id]) {
-              seenAdminNotifIds[n.id] = true;
-              showToast('มีการจองคิวใหม่', n.message, 'info');
-              playChime();
-            }
+        if (e.key === KEYS.ADMIN_NOTIFS) {
+          var latest = Storage.get(KEYS.ADMIN_NOTIFS, []).filter(function (n) {
+            return n && n.id && !deletedNotifMap[n.id];
           });
+          if (isAdminOrDev()) {
+            latest.forEach(function (n) {
+              if (!seenAdminNotifIds[n.id]) {
+                seenAdminNotifIds[n.id] = true;
+                showToast('มีการจองคิวใหม่', n.message, 'info');
+                playChime();
+              }
+            });
+          }
           adminNotifs = latest;
-          renderAdminNotifications();
+          if (isAdminOrDev()) renderAdminNotifications();
         }
         if (e.key === KEYS.USER_NOTIFS) {
           var ev = Storage.get(KEYS.USER_NOTIFS, null);
@@ -1885,7 +1991,8 @@
 
       function renderAdminNotifications() {
         if (!isAdminOrDev()) return;
-        var unread = adminNotifs.filter(function (n) { return !n.read; }).length;
+        var visibleNotifs = adminNotifs.filter(function (n) { return n && n.id && !deletedNotifMap[n.id]; });
+        var unread = visibleNotifs.filter(function (n) { return !n.read; }).length;
         var badge = document.getElementById('bell-badge');
         var tabCount = document.getElementById('tab-notif-count');
         if (unread > 0) {
@@ -1897,15 +2004,18 @@
           tabCount.textContent = '';
         }
 
-        var html = adminNotifs.length
-          ? adminNotifs.slice().reverse().map(function (n) {
-              return '<div class="notif-dd-item ' + (n.read ? '' : 'unread') + '" data-read-notif="' + escapeHtml(n.id) + '">' +
-                '<div style="font-size:0.86rem;font-weight:600;color:var(--text);">' + escapeHtml(n.title) + '</div>' +
-                '<div style="font-size:0.82rem;color:var(--text-secondary);">' + escapeHtml(n.message) + '</div>' +
-                '<div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">' + escapeHtml(n.timeLabel) + '</div>' +
+        var html = visibleNotifs.length
+          ? visibleNotifs.slice().reverse().map(function (n) {
+              return '<div class="notif-dd-item ' + (n.read ? '' : 'unread') + '">' +
+                '<div class="notif-item-body" data-read-notif="' + escapeHtml(n.id) + '">' +
+                  '<div style="font-size:0.88rem;font-weight:700;color:var(--text);">' + escapeHtml(n.title) + '</div>' +
+                  '<div style="font-size:0.83rem;color:var(--text-secondary);">' + escapeHtml(n.message) + '</div>' +
+                  '<div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">' + escapeHtml(n.timeLabel || '') + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-del-notif="' + escapeHtml(n.id) + '" aria-label="ลบแจ้งเตือน">ลบ</button>' +
               '</div>';
             }).join('')
-          : '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.86rem;">ยังไม่มีการแจ้งเตือน</div>';
+          : '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:0.86rem;">ไม่มีการแจ้งเตือนค้างอยู่</div>';
 
         document.getElementById('notif-dd-list').innerHTML = html;
         document.getElementById('admin-notif-list').innerHTML = html;
@@ -2013,6 +2123,11 @@
           document.getElementById('admin-panel-notifications').classList.toggle('hidden', activeAdminTab !== 'notifications');
           return;
         }
+        var delBtn = e.target.closest('[data-del-notif]');
+        if (delBtn && isAdminOrDev()) {
+          deleteNotificationById(delBtn.getAttribute('data-del-notif'));
+          return;
+        }
         var rn = e.target.closest('[data-read-notif]');
         if (rn && isAdminOrDev()) {
           var id = rn.getAttribute('data-read-notif');
@@ -2047,6 +2162,8 @@
 
       document.getElementById('btn-mark-all-read').addEventListener('click', markAllAdminNotifsRead);
       document.getElementById('btn-admin-mark-all').addEventListener('click', markAllAdminNotifsRead);
+      document.getElementById('btn-dd-clear-all').addEventListener('click', clearAllNotifications);
+      document.getElementById('btn-admin-clear-all').addEventListener('click', clearAllNotifications);
       document.getElementById('btn-search-booking').addEventListener('click', renderMyBookings);
       document.getElementById('btn-close-ticket').addEventListener('click', function () {
         document.getElementById('ticket-modal').classList.remove('open');
@@ -2110,9 +2227,9 @@
         var notif = {
           id: 'N-' + Date.now() + '-' + Math.floor(Math.random() * 999),
           bookingId: id,
-          title: 'การจองใหม่ ' + id,
+          title: 'การจองใหม่ ' + id + (currentUser ? ' (โดย ' + currentUser.username + ')' : ''),
           message: fullName + ' จอง ' + selectedProf + ' (' + selectedBuilding + ') วันที่ ' + getDateLabel(selectedDate) + ' เวลา ' + selectedTime + ' น.',
-          timeLabel: now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
+          timeLabel: now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
           read: false
         };
         adminNotifs.push(notif);
@@ -2266,11 +2383,11 @@
     })();
   </script>
 
-  <!-- Firebase Firestore Real-Time Cloud Sync -->
+  <!-- Firebase Firestore Real-Time Cloud Sync (Persistent Notifications Until Manually Deleted) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, onSnapshot, query, orderBy
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2287,6 +2404,42 @@
     const db = getFirestore(app);
     let isApplyingRemote = false;
 
+    function getDeletedIds() {
+      try {
+        return JSON.parse(localStorage.getItem("tsu_deleted_notif_ids_v5") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function syncCollectionToCloud(colName, list) {
+      if (!Array.isArray(list) || !list.length) return;
+      list.forEach((item) => {
+        if (item && item.id) {
+          setDoc(doc(db, colName, String(item.id)), item, { merge: true }).catch((err) => {
+            console.warn("Firestore write warning:", err);
+          });
+        }
+      });
+    }
+
+    window.addEventListener("tsu-delete-notif", (e) => {
+      const id = e.detail && e.detail.id;
+      if (id) {
+        deleteDoc(doc(db, "admin_notifications", String(id))).catch(() => {});
+      }
+    });
+
+    window.addEventListener("tsu-clear-all-notifs", (e) => {
+      const ids = (e.detail && e.detail.ids) || [];
+      ids.forEach((id) => {
+        if (id) {
+          deleteDoc(doc(db, "admin_notifications", String(id))).catch(() => {});
+        }
+      });
+    });
+
+    // 1) ซิงค์รายการจองทั้งหมดแบบเรียลไทม์ข้ามเครื่อง
     const qBookings = query(collection(db, "bookings"), orderBy("createdAt", "asc"));
     onSnapshot(qBookings, (snapshot) => {
       const cloudBookings = [];
@@ -2294,18 +2447,23 @@
         const data = docSnap.data();
         if (data && data.id) cloudBookings.push(data);
       });
+      if (!cloudBookings.length) return;
       isApplyingRemote = true;
       localStorage.setItem("tsu_bookings_v5", JSON.stringify(cloudBookings));
       isApplyingRemote = false;
       window.dispatchEvent(new StorageEvent("storage", { key: "tsu_bookings_v5" }));
     });
 
+    // 2) รับแจ้งเตือนทุกการจองเข้าบัญชี admin โดยกรองรายการที่ผู้ใช้ลบออกเองออกเสมอ
     const qNotifs = query(collection(db, "admin_notifications"), orderBy("id", "asc"));
     onSnapshot(qNotifs, (snapshot) => {
+      const deletedSet = new Set(getDeletedIds());
       const cloudNotifs = [];
       snapshot.forEach((docSnap) => {
         const data = docSnap.data();
-        if (data && data.id) cloudNotifs.push(data);
+        if (data && data.id && !deletedSet.has(data.id)) {
+          cloudNotifs.push(data);
+        }
       });
       isApplyingRemote = true;
       localStorage.setItem("tsu_admin_notifs_v5", JSON.stringify(cloudNotifs));
@@ -2313,6 +2471,7 @@
       window.dispatchEvent(new StorageEvent("storage", { key: "tsu_admin_notifs_v5" }));
     });
 
+    // 3) รับแจ้งเตือนอัปเดตสถานะคิวแบบเรียลไทม์สำหรับเจ้าของคิว
     onSnapshot(doc(db, "latest_events", "status_update"), (docSnap) => {
       if (!docSnap.exists()) return;
       const ev = docSnap.data();
@@ -2323,6 +2482,7 @@
       window.dispatchEvent(new StorageEvent("storage", { key: "tsu_user_notifs_v5" }));
     });
 
+    // 4) ดักจับการบันทึกใน localStorage เพื่อส่งขึ้น Firestore ทันทีไม่ว่าผู้จองจะเป็นบัญชีสมาชิกใหม่หรือ Guest
     const originalSetItem = localStorage.setItem.bind(localStorage);
     localStorage.setItem = function (key, value) {
       originalSetItem(key, value);
@@ -2331,16 +2491,10 @@
       try {
         if (key === "tsu_bookings_v5") {
           const list = JSON.parse(value || "[]");
-          const latest = list[list.length - 1];
-          if (latest && latest.id) {
-            setDoc(doc(db, "bookings", latest.id), latest, { merge: true });
-          }
+          syncCollectionToCloud("bookings", list);
         } else if (key === "tsu_admin_notifs_v5") {
           const list = JSON.parse(value || "[]");
-          const latest = list[list.length - 1];
-          if (latest && latest.id) {
-            setDoc(doc(db, "admin_notifications", latest.id), latest, { merge: true });
-          }
+          syncCollectionToCloud("admin_notifications", list);
         } else if (key === "tsu_user_notifs_v5") {
           const ev = JSON.parse(value || "null");
           if (ev && ev.id) {
