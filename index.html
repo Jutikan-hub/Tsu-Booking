@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TSU Connect — ระบบจองคิวเข้าพบอาจารย์ มหาวิทยาลัยทักษิณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-soft: #e0f2fe;
+      --primary-border: #bae6fd;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --warning: #f59e0b;
+      --warning-soft: #fef3c7;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+      --font: 'Noto Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      line-height: 1.5;
+    }
+
+    button, a, select, input, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button svg, button span, a svg, a span {
+      pointer-events: none;
+    }
+
+    .is-touch-active {
+      transform: scale(0.97) !important;
+      opacity: 0.9 !important;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      text-align: left;
+      color: inherit;
+      min-height: 44px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Prompt', var(--font);
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      min-height: 44px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .nav-btn:hover {
+        background: var(--surface-soft);
+        color: var(--text);
+      }
+      .nav-btn.active:hover {
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-dark);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--surface-soft);
+      }
+      .btn-soft:hover:not(:disabled) {
+        background: #bae6fd;
+      }
+    }
+
+    /* Notification Bell (Admin & Dev ONLY) */
+    .notif-wrap {
+      position: relative;
+    }
+
+    .bell-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .notif-dropdown {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: min(360px, 90vw);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .notif-dd-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+    }
+
+    .notif-dd-list {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .notif-dd-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .notif-dd-item.unread {
+      background: #f0f9ff;
+    }
+
+    .notif-dd-item:last-child {
+      border-bottom: none;
+    }
+
+    /* User pill */
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 44px;
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head {
+      margin-bottom: 18px;
+    }
+
+    .page-head h1 {
+      font-family: 'Prompt', var(--font);
+      font-size: 1.5rem;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .page-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-booking {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #047857;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap .select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background: var(--surface);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Selector Cards */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .select-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .select-card strong {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .select-card span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .select-card.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .select-card.active strong {
+      color: var(--primary-dark);
+    }
+
+    /* Date Strip */
+    .date-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .date-pill {
+      flex: 0 0 auto;
+      min-width: 68px;
+      min-height: 62px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .date-pill .dow {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .date-pill .dom {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .date-pill .mon {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .date-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .date-pill.active .dow,
+    .date-pill.active .dom,
+    .date-pill.active .mon {
+      color: #fff;
+    }
+
+    /* Time Slots */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .slot-btn {
+      min-height: 46px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-btn small {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .slot-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .slot-btn.active small {
+      color: #e0f2fe;
+    }
+
+    .slot-btn:disabled {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Summary Card */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .summary-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-row span {
+      color: var(--text-muted);
+    }
+
+    .summary-row strong {
+      text-align: right;
+      color: var(--text);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background: var(--warning-soft);
+      color: #b45309;
+    }
+
+    .status-confirmed {
+      background: var(--success-soft);
+      color: #047857;
+    }
+
+    .status-cancelled {
+      background: var(--danger-soft);
+      color: #b91c1c;
+    }
+
+    /* Auth Card */
+    .auth-card {
+      max-width: 460px;
+      margin: 24px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-head {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-head h2 {
+      font-family: 'Prompt', var(--font);
+      margin: 10px 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .auth-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .alert-inline {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .alert-inline.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Stats & Admin Tabs */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .stat-card strong {
+      font-family: 'Prompt', var(--font);
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--primary);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      animation: slideIn 0.22s ease;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    .toast-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .toast-msg {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      padding: 0 4px;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .ticket-box {
+      border: 1.5px dashed var(--primary-border);
+      background: #f0f9ff;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+      text-align: left;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+    }
+
+    .mnav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      min-height: 48px;
+      border-radius: 10px;
+    }
+
+    .mnav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .grid-booking {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-nav {
+        display: flex;
+      }
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    @media print {
+      .app-header, .mobile-nav, .toast-stack, .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand" data-nav="booking" aria-label="กลับหน้าจองคิว">
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0EA5E9"/>
+          <path d="M32 12L48 21V36C48 45.5 41 51.5 32 54C23 51.5 16 45.5 16 36V21L32 12Z" fill="#FFFFFF" fill-opacity="0.96"/>
+          <path d="M32 19L42 24.5V35C42 41.2 37.6 45.4 32 47.2C26.4 45.4 22 41.2 22 35V24.5L32 19Z" fill="#E0F2FE"/>
+          <text x="32" y="36.5" text-anchor="middle" font-family="Prompt, sans-serif" font-size="11.5" font-weight="700" fill="#0284C7">TSU</text>
+        </svg>
+        <div>
+          <div class="brand-title">TSU Connect</div>
+          <div class="brand-sub">ระบบจองคิวเข้าพบอาจารย์ มหาวิทยาลัยทักษิณ</div>
+        </div>
+      </button>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <button type="button" class="nav-btn active" data-nav="booking">จองคิวเข้าพบ</button>
+        <button type="button" class="nav-btn" data-nav="live">คิวเรียลไทม์</button>
+        <button type="button" class="nav-btn" data-nav="my-bookings">ค้นหาการจอง</button>
+        <button type="button" class="nav-btn hidden" id="nav-admin-btn" data-nav="admin">แดชบอร์ดแอดมิน</button>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Admin & Dev ONLY Notification Bell -->
+        <div class="notif-wrap hidden" id="notif-wrap">
+          <button type="button" class="bell-btn" id="bell-btn" aria-label="การแจ้งเตือน">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="bell-badge hidden" id="bell-badge">0</span>
+          </button>
+          <div class="notif-dropdown hidden" id="notif-dropdown">
+            <div class="notif-dd-head">
+              <strong style="font-size:0.9rem;">แจ้งเตือนการจอง (Real-time)</strong>
+              <button type="button" class="btn btn-sm btn-soft" id="btn-mark-all-read">อ่านทั้งหมด</button>
+            </div>
+            <div class="notif-dd-list" id="notif-dd-list"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-soft btn-sm" id="btn-header-login" data-nav="login">เข้าสู่ระบบ</button>
+
+        <div class="hidden" id="user-menu-wrap" style="display:flex;align-items:center;gap:6px;">
+          <div class="user-pill" id="user-pill">
+            <span class="user-avatar" id="user-avatar">U</span>
+            <span id="user-display-name">ผู้ใช้</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-logout">ออก</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- VIEW: BOOKING -->
+    <section class="view active" id="view-booking">
+      <div class="page-head">
+        <h1>จองคิวเข้าพบอาจารย์</h1>
+        <p>เลือกอาจารย์ อาคารสถานที่ วันและเวลาที่ต้องการ ระบบอัปเดตคิวว่างแบบเรียลไทม์</p>
+      </div>
+
+      <div class="grid-booking">
+        <div class="card">
+          <div class="section-label">
+            <span>1. เลือกอาจารย์ผู้รับเข้าพบ</span>
+            <span class="badge-live"><span class="dot-live"></span>Real-time</span>
+          </div>
+
+          <div class="field">
+            <div class="select-wrap">
+              <select class="select" id="select-professor" aria-label="เลือกอาจารย์">
+                <option value="อาจารย์ ณภัทร">อาจารย์ ณภัทร</option>
+                <option value="อาจารย์ A">อาจารย์ A</option>
+                <option value="อาจารย์ B">อาจารย์ B</option>
+              </select>
+              <span class="select-chevron">▾</span>
+            </div>
+          </div>
+          <div class="chip-grid" id="professor-cards"></div>
+
+          <div class="section-label"><span>2. เลือกอาคาร / ตึก</span></div>
+          <div class="field">
+            <div class="select-wrap">
+              <select class="select" id="select-building" aria-label="เลือกตึก">
+                <option value="ตึก 17">ตึก 17</option>
+                <option value="ตึก 13">ตึก 13</option>
+                <option value="ตึก 18">ตึก 18</option>
+                <option value="ตึก 15">ตึก 15</option>
+              </select>
+              <span class="select-chevron">▾</span>
+            </div>
+          </div>
+          <div class="chip-grid" id="building-cards"></div>
+
+          <div class="section-label"><span>3. เลือกวันที่</span></div>
+          <div class="date-strip" id="date-strip"></div>
+
+          <div class="section-label"><span>4. เลือกช่วงเวลา</span></div>
+          <div class="slot-grid" id="slot-grid"></div>
+
+          <div class="section-label"><span>5. ข้อมูลผู้เข้าพบ</span></div>
+          <div class="alert-inline alert-error" id="booking-error"></div>
+          <form id="booking-form" novalidate>
+            <div class="row-2">
+              <div class="field">
+                <label for="book-name">ชื่อ-นามสกุล *</label>
+                <input class="input" id="book-name" type="text" placeholder="เช่น นางสาวสมใจ รักเรียน" required>
+              </div>
+              <div class="field">
+                <label for="book-student-id">รหัสนิสิต *</label>
+                <input class="input" id="book-student-id" type="text" inputmode="numeric" placeholder="เช่น 661234567" required>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="book-faculty">คณะ *</label>
+                <input class="input" id="book-faculty" type="text" placeholder="เช่น คณะเศรษฐศาสตร์และบริหารธุรกิจ" required>
+              </div>
+              <div class="field">
+                <label for="book-topic">หัวข้อที่ขอเข้าพบ *</label>
+                <input class="input" id="book-topic" type="text" placeholder="เช่น ปรึกษารายวิชา / โครงงาน" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="book-note">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+              <textarea class="textarea" id="book-note" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;min-height:48px;font-size:1rem;">
+              ยืนยันการจองคิว
+            </button>
+          </form>
+        </div>
+
+        <aside class="card" style="position:sticky;top:76px;">
+          <div class="section-label"><span>สรุปรายการจอง</span></div>
+          <div class="summary-row"><span>อาจารย์</span><strong id="sum-prof">อาจารย์ ณภัทร</strong></div>
+          <div class="summary-row"><span>สถานที่</span><strong id="sum-building">ตึก 17</strong></div>
+          <div class="summary-row"><span>วันที่</span><strong id="sum-date">-</strong></div>
+          <div class="summary-row"><span>เวลา</span><strong id="sum-time">-</strong></div>
+          <div class="summary-row"><span>ผู้จอง</span><strong id="sum-user">ทั่วไป (Guest)</strong></div>
+          <div style="margin-top:14px;padding:12px;background:var(--surface-soft);border-radius:10px;font-size:0.82rem;color:var(--text-muted);">
+            ระบบจะแจ้งเตือนคุณเมื่อจองสำเร็จ และแจ้งเตือนแบบเรียลไทม์ทันทีเมื่ออาจารย์หรือแอดมินตอบรับหรือยกเลิกคิวของคุณ
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW: LIVE BOARD -->
+    <section class="view" id="view-live">
+      <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h1>คิวเรียลไทม์</h1>
+          <p>ติดตามสถานะการจองล่าสุดทั้งหมดแบบเรียลไทม์</p>
+        </div>
+        <span class="badge-live"><span class="dot-live"></span>อัปเดตอัตโนมัติ</span>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสคิว</th>
+                <th>วันที่ / เวลา</th>
+                <th>อาจารย์</th>
+                <th>สถานที่</th>
+                <th>ผู้เข้าพบ</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="live-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: MY BOOKINGS -->
+    <section class="view" id="view-my-bookings">
+      <div class="page-head">
+        <h1>ค้นหาการจอง</h1>
+        <p>ค้นหาด้วยรหัสคิว รหัสนิสิต หรือชื่อ-นามสกุล เพื่อดูสถานะคิวและ E-Ticket</p>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="row-2" style="align-items:end;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="search-booking-input">คำค้นหา</label>
+            <input class="input" id="search-booking-input" type="text" placeholder="เช่น TSU-1001, 661234567 หรือชื่อผู้จอง">
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-search-booking">ค้นหารายการ</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสคิว</th>
+                <th>วันที่ / เวลา</th>
+                <th>อาจารย์ / ตึก</th>
+                <th>ผู้เข้าพบ</th>
+                <th>หัวข้อ</th>
+                <th>สถานะ</th>
+                <th>ตั๋ว</th>
+              </tr>
+            </thead>
+            <tbody id="my-bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: LOGIN -->
+    <section class="view" id="view-login">
+      <div class="auth-card">
+        <div class="auth-head">
+          <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#0EA5E9"/>
+            <path d="M32 12L48 21V36C48 45.5 41 51.5 32 54C23 51.5 16 45.5 16 36V21L32 12Z" fill="#FFFFFF" fill-opacity="0.96"/>
+            <text x="32" y="37" text-anchor="middle" font-family="Prompt, sans-serif" font-size="12" font-weight="700" fill="#0284C7">TSU</text>
+          </svg>
+          <h2>เข้าสู่ระบบ</h2>
+          <p>TSU Connect — มหาวิทยาลัยทักษิณ</p>
+        </div>
+        <div class="alert-inline alert-error" id="login-error"></div>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-username">ชื่อผู้ใช้ (Username)</label>
+            <input class="input" id="login-username" type="text" autocapitalize="none" autocomplete="username" placeholder="กรอกชื่อผู้ใช้" required>
+          </div>
+          <div class="field">
+            <label for="login-password">รหัสผ่าน (Password)</label>
+            <input class="input" id="login-password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-login-submit" style="width:100%;margin-top:6px;">
+            เข้าสู่ระบบ
+          </button>
+        </form>
+        <div style="text-align:center;margin-top:16px;font-size:0.88rem;color:var(--text-muted);">
+          ยังไม่มีบัญชีสมาชิก?
+          <button type="button" class="btn btn-sm btn-soft" data-nav="register" style="margin-left:6px;">สมัครสมาชิก</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: REGISTER -->
+    <section class="view" id="view-register">
+      <div class="auth-card">
+        <div class="auth-head">
+          <h2>สมัครสมาชิก</h2>
+          <p>กรอกข้อมูลเพื่อใช้จองคิวและรับแจ้งเตือนสถานะคิวแบบเรียลไทม์</p>
+        </div>
+        <div class="alert-inline alert-error" id="reg-error"></div>
+        <div class="alert-inline alert-success" id="reg-success"></div>
+        <form id="register-form" novalidate>
+          <div class="row-2">
+            <div class="field">
+              <label for="reg-username">ชื่อผู้ใช้ *</label>
+              <input class="input" id="reg-username" type="text" autocapitalize="none" placeholder="ภาษาอังกฤษ/ตัวเลข" required>
+            </div>
+            <div class="field">
+              <label for="reg-password">รหัสผ่าน *</label>
+              <input class="input" id="reg-password" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reg-fullname">ชื่อ-นามสกุล *</label>
+            <input class="input" id="reg-fullname" type="text" placeholder="เช่น นายภูมิใจ มั่นคง" required>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="reg-student-id">รหัสนิสิต *</label>
+              <input class="input" id="reg-student-id" type="text" inputmode="numeric" placeholder="เช่น 661234567" required>
+            </div>
+            <div class="field">
+              <label for="reg-faculty">คณะ *</label>
+              <input class="input" id="reg-faculty" type="text" placeholder="ระบุคณะ" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">สมัครสมาชิก</button>
+        </form>
+        <div style="text-align:center;margin-top:16px;font-size:0.88rem;color:var(--text-muted);">
+          มีบัญชีแล้ว?
+          <button type="button" class="btn btn-sm btn-soft" data-nav="login" style="margin-left:6px;">เข้าสู่ระบบ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ADMIN / DEV DASHBOARD -->
+    <section class="view" id="view-admin">
+      <div class="page-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h1>แดชบอร์ดผู้ดูแลระบบ</h1>
+          <p id="admin-role-subtitle">จัดการคิวเข้าพบและรับการแจ้งเตือนแบบเรียลไทม์</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">ส่งออก CSV</button>
+      </div>
+
+      <div class="stats-grid" id="admin-stats"></div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-admin-tab="bookings">รายการจองทั้งหมด</button>
+        <button type="button" class="tab-btn" data-admin-tab="notifications">การแจ้งเตือนการจอง <span id="tab-notif-count"></span></button>
+      </div>
+
+      <div class="card" id="admin-panel-bookings">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสคิว</th>
+                <th>วันที่ / เวลา</th>
+                <th>อาจารย์ / ตึก</th>
+                <th>ผู้เข้าพบ / คณะ</th>
+                <th>หัวข้อ</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card hidden" id="admin-panel-notifications">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <span class="badge-live"><span class="dot-live"></span>รับแจ้งเตือนทุกการจองของทุก User (Real-time)</span>
+          <button type="button" class="btn btn-sm btn-soft" id="btn-admin-mark-all">ทำเครื่องหมายอ่านทั้งหมด</button>
+        </div>
+        <div id="admin-notif-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" aria-label="เมนูมือถือ">
+    <button type="button" class="mnav-btn active" data-nav="booking">จองคิว</button>
+    <button type="button" class="mnav-btn" data-nav="live">เรียลไทม์</button>
+    <button type="button" class="mnav-btn" data-nav="my-bookings">ค้นหา</button>
+    <button type="button" class="mnav-btn hidden" id="mnav-admin-btn" data-nav="admin">แอดมิน</button>
+    <button type="button" class="mnav-btn" id="mnav-login-btn" data-nav="login">เข้าสู่ระบบ</button>
+  </nav>
+
+  <!-- E-Ticket Modal -->
+  <div class="modal-backdrop" id="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title">
+    <div class="modal">
+      <h3 id="ticket-modal-title" style="font-family:'Prompt',var(--font);margin:0 0 4px;">E-Ticket ยืนยันการจอง</h3>
+      <p style="margin:0;color:var(--text-muted);font-size:0.86rem;">แสดงบัตรนี้เมื่อเข้าพบอาจารย์</p>
+      <div class="ticket-box" id="ticket-content"></div>
+      <div style="display:flex;gap:10px;justify-content:center;" class="no-print">
+        <button type="button" class="btn btn-secondary" onclick="window.print()">พิมพ์ตั๋ว</button>
+        <button type="button" class="btn btn-primary" id="btn-close-ticket">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= PURE-JS SHA-256 (RFC 6234) ================= */
+      function sha256Hex(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        var mathPow = Math.pow;
+        var maxWord = mathPow(2, 32);
+        var lengthProperty = 'length';
+        var i, j, result = '';
+        var words = [];
+        var asciiBitLength = ascii[lengthProperty] * 8;
+        var hash = [];
+        var k = [];
+        var primeCounter = 0;
+        var isComposite = {};
+        for (var candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += '\x80';
+        while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+        for (i = 0; i < ascii[lengthProperty]; i++) {
+          j = ascii.charCodeAt(i);
+          if (j >> 8) return '';
+          words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+        words[words[lengthProperty]] = (asciiBitLength);
+        for (j = 0; j < words[lengthProperty];) {
+          var w = words.slice(j, j += 16);
+          var oldHash = hash;
+          hash = hash.slice(0, 8);
+          for (i = 0; i < 64; i++) {
+            var w15 = w[i - 15], w2 = w[i - 2];
+            var a = hash[0], e = hash[4];
+            var temp1 = hash[7]
+              + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+              + ((e & hash[5]) ^ ((~e) & hash[6]))
+              + k[i]
+              + (w[i] = (i < 16) ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+              + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+          }
+          for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            var b = (hash[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? 0 : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      function hashPassword(password, salt) {
+        return sha256Hex('TSU_SALT::' + salt + '::' + password);
+      }
+
+      /* ================= STORAGE ADAPTER ================= */
+      var memStore = {};
+      var Storage = {
+        get: function (key, fallback) {
+          try {
+            var raw = window.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return memStore[key] !== undefined ? memStore[key] : fallback;
+          }
+        },
+        set: function (key, value) {
+          memStore[key] = value;
+          try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+          } catch (e) {}
+        }
+      };
+
+      /* ================= CONSTANTS & STATE ================= */
+      var KEYS = {
+        USERS: 'tsu_users_v5',
+        SESSION: 'tsu_session_v5',
+        BOOKINGS: 'tsu_bookings_v5',
+        ADMIN_NOTIFS: 'tsu_admin_notifs_v5',
+        USER_NOTIFS: 'tsu_user_notifs_v5'
+      };
+
+      var PROFESSORS = [
+        { name: 'อาจารย์ ณภัทร', desc: 'อาจารย์ที่ปรึกษา' },
+        { name: 'อาจารย์ A', desc: 'อาจารย์ประจำวิชา' },
+        { name: 'อาจารย์ B', desc: 'อาจารย์ประจำวิชา' }
+      ];
+
+      var BUILDINGS = [
+        { name: 'ตึก 17', desc: 'อาคารเรียนรวม' },
+        { name: 'ตึก 13', desc: 'ห้องพักอาจารย์' },
+        { name: 'ตึก 18', desc: 'อาคารปฏิบัติการ' },
+        { name: 'ตึก 15', desc: 'อาคารสำนักงาน' }
+      ];
+
+      var TIME_SLOTS = [
+        '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+        '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00'
+      ];
+
+      var channel = null;
+      try {
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel('tsu_connect_realtime_v5');
+        }
+      } catch (e) {}
+
+      var currentUser = Storage.get(KEYS.SESSION, null);
+      var bookings = Storage.get(KEYS.BOOKINGS, []);
+      var adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, []);
+      var seenAdminNotifIds = {};
+      var seenUserEventIds = {};
+      var currentView = 'booking';
+      var selectedProf = PROFESSORS[0].name;
+      var selectedBuilding = BUILDINGS[0].name;
+      var selectedDate = '';
+      var selectedTime = '';
+      var activeAdminTab = 'bookings';
+
+      /* ================= PRIVILEGED ACCOUNTS ================= */
+      function ensurePrivilegedAccounts() {
+        var users = Storage.get(KEYS.USERS, []);
+        var ensured = [
+          { username: 'admin', role: 'admin', fullName: 'ผู้ดูแลระบบ (Admin)', studentId: '-', faculty: 'TSU Admin', salt: 'adm_salt_01', pass: '111111' },
+          { username: 'Dev', role: 'dev', fullName: 'ผู้พัฒนาระบบ (Dev)', studentId: '-', faculty: 'TSU System', salt: 'dev_salt_02', pass: '111111' }
+        ];
+        ensured.forEach(function (acc) {
+          var existing = users.find(function (u) { return u.username === acc.username; });
+          var hash = hashPassword(acc.pass, acc.salt);
+          if (!existing) {
+            users.push({
+              username: acc.username,
+              role: acc.role,
+              fullName: acc.fullName,
+              studentId: acc.studentId,
+              faculty: acc.faculty,
+              salt: acc.salt,
+              passwordHash: hash
+            });
+          } else {
+            existing.role = acc.role;
+            existing.salt = acc.salt;
+            existing.passwordHash = hash;
+          }
+        });
+        Storage.set(KEYS.USERS, users);
+      }
+
+      /* ================= ROLE HELPERS ================= */
+      function isAdminOrDev() {
+        return !!(
+          currentUser &&
+          (
+            (currentUser.username === 'admin' && currentUser.role === 'admin') ||
+            (currentUser.username === 'Dev' && currentUser.role === 'dev')
+          )
+        );
+      }
+
+      /* ================= SOUND & TOAST ================= */
+      function playChime() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.34);
+        } catch (e) {}
+      }
+
+      function showToast(title, message, type) {
+        var stack = document.getElementById('toast-stack');
+        if (!stack) return;
+        var el = document.createElement('div');
+        el.className = 'toast ' + (type || 'info');
+        el.innerHTML =
+          '<div>' +
+            '<div class="toast-title">' + escapeHtml(title) + '</div>' +
+            '<div class="toast-msg">' + escapeHtml(message) + '</div>' +
+          '</div>' +
+          '<button type="button" class="toast-close" aria-label="ปิด">×</button>';
+        el.querySelector('.toast-close').addEventListener('click', function () {
+          el.remove();
+        });
+        stack.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.remove();
+        }, 5500);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function broadcast(payload) {
+        try {
+          if (channel) channel.postMessage(payload);
+        } catch (e) {}
+      }
+
+      /* ================= REAL-TIME EVENT HANDLING ================= */
+      function handleRealtimePayload(payload) {
+        if (!payload || !payload.type) return;
+
+        if (payload.type === 'NEW_BOOKING') {
+          bookings = Storage.get(KEYS.BOOKINGS, bookings);
+          adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, adminNotifs);
+          renderSlots();
+          renderLiveBoard();
+          if (isAdminOrDev()) {
+            var n = payload.notif;
+            if (n && !seenAdminNotifIds[n.id]) {
+              seenAdminNotifIds[n.id] = true;
+              showToast('มีการจองคิวใหม่', n.message, 'info');
+              playChime();
+            }
+            renderAdminNotifications();
+            renderAdminPanel();
+          }
+        }
+
+        if (payload.type === 'STATUS_UPDATED') {
+          bookings = Storage.get(KEYS.BOOKINGS, bookings);
+          renderSlots();
+          renderLiveBoard();
+          renderMyBookings();
+
+          if (isAdminOrDev()) {
+            renderAdminPanel();
+            renderAdminNotifications();
+          }
+
+          var ev = payload.event;
+          if (!ev || seenUserEventIds[ev.id]) return;
+          seenUserEventIds[ev.id] = true;
+
+          var isOwner = currentUser && currentUser.username && ev.ownerUsername === currentUser.username;
+          var isGuestMatch = !currentUser && ev.ownerUsername === 'guest' && Storage.get('tsu_last_guest_booking_id', '') === ev.bookingId;
+
+          if (isOwner || isGuestMatch) {
+            if (ev.newStatus === 'confirmed') {
+              showToast('คิวของคุณได้รับการตอบรับแล้ว', ev.bookingId + ' (' + ev.professor + ' · ' + ev.dateLabel + ' ' + ev.time + ')', 'success');
+              playChime();
+            } else if (ev.newStatus === 'cancelled') {
+              showToast('คิวของคุณถูกยกเลิก', ev.bookingId + ' (' + ev.professor + ' · ' + ev.dateLabel + ' ' + ev.time + ')', 'danger');
+              playChime();
+            }
+          }
+        }
+
+        if (payload.type === 'NOTIFS_READ' && isAdminOrDev()) {
+          adminNotifs = Storage.get(KEYS.ADMIN_NOTIFS, adminNotifs);
+          renderAdminNotifications();
+        }
+      }
+
+      if (channel) {
+        channel.onmessage = function (e) {
+          handleRealtimePayload(e.data);
+        };
+      }
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === KEYS.BOOKINGS) {
+          bookings = Storage.get(KEYS.BOOKINGS, []);
+          renderSlots();
+          renderLiveBoard();
+          renderMyBookings();
+          if (isAdminOrDev()) renderAdminPanel();
+        }
+        if (e.key === KEYS.ADMIN_NOTIFS && isAdminOrDev()) {
+          var latest = Storage.get(KEYS.ADMIN_NOTIFS, []);
+          latest.forEach(function (n) {
+            if (!seenAdminNotifIds[n.id]) {
+              seenAdminNotifIds[n.id] = true;
+              showToast('มีการจองคิวใหม่', n.message, 'info');
+              playChime();
+            }
+          });
+          adminNotifs = latest;
+          renderAdminNotifications();
+        }
+        if (e.key === KEYS.USER_NOTIFS) {
+          var ev = Storage.get(KEYS.USER_NOTIFS, null);
+          if (ev) handleRealtimePayload({ type: 'STATUS_UPDATED', event: ev });
+        }
+      });
+
+      /* ================= NAVIGATION ================= */
+      function navigateTo(view) {
+        if (view === 'admin' && !isAdminOrDev()) {
+          view = 'login';
+        }
+        currentView = view;
+        document.querySelectorAll('.view').forEach(function (el) {
+          el.classList.toggle('active', el.id === 'view-' + view);
+        });
+        document.querySelectorAll('[data-nav]').forEach(function (btn) {
+          if (btn.classList.contains('nav-btn') || btn.classList.contains('mnav-btn')) {
+            btn.classList.toggle('active', btn.getAttribute('data-nav') === view);
+          }
+        });
+        if (view === 'live') renderLiveBoard();
+        if (view === 'my-bookings') renderMyBookings();
+        if (view === 'admin' && isAdminOrDev()) {
+          renderAdminPanel();
+          renderAdminNotifications();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateAuthUI() {
+        var loginBtn = document.getElementById('btn-header-login');
+        var userWrap = document.getElementById('user-menu-wrap');
+        var notifWrap = document.getElementById('notif-wrap');
+        var navAdmin = document.getElementById('nav-admin-btn');
+        var mnavAdmin = document.getElementById('mnav-admin-btn');
+        var mnavLogin = document.getElementById('mnav-login-btn');
+        var sumUser = document.getElementById('sum-user');
+
+        if (currentUser) {
+          loginBtn.classList.add('hidden');
+          userWrap.classList.remove('hidden');
+          mnavLogin.classList.add('hidden');
+          document.getElementById('user-display-name').textContent = currentUser.fullName || currentUser.username;
+          document.getElementById('user-avatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+          sumUser.textContent = currentUser.fullName || currentUser.username;
+
+          if (currentUser.role === 'member') {
+            var fn = document.getElementById('book-name');
+            var sid = document.getElementById('book-student-id');
+            var fac = document.getElementById('book-faculty');
+            if (fn && !fn.value) fn.value = currentUser.fullName || '';
+            if (sid && !sid.value) sid.value = currentUser.studentId || '';
+            if (fac && !fac.value) fac.value = currentUser.faculty || '';
+          }
+        } else {
+          loginBtn.classList.remove('hidden');
+          userWrap.classList.add('hidden');
+          mnavLogin.classList.remove('hidden');
+          sumUser.textContent = 'ทั่วไป (Guest)';
+        }
+
+        if (isAdminOrDev()) {
+          notifWrap.classList.remove('hidden');
+          navAdmin.classList.remove('hidden');
+          mnavAdmin.classList.remove('hidden');
+          document.getElementById('admin-role-subtitle').textContent =
+            currentUser.username === 'Dev'
+              ? 'บัญชีผู้พัฒนาระบบ (Dev) — รับการแจ้งเตือนการจองทั้งหมดแบบเรียลไทม์'
+              : 'บัญชีผู้ดูแลระบบ (admin) — รับการแจ้งเตือนการจองทั้งหมดแบบเรียลไทม์';
+          renderAdminNotifications();
+        } else {
+          notifWrap.classList.add('hidden');
+          navAdmin.classList.add('hidden');
+          mnavAdmin.classList.add('hidden');
+          document.getElementById('notif-dropdown').classList.add('hidden');
+        }
+      }
+
+      /* ================= DATES & RENDERERS ================= */
+      function getNextDays(count) {
+        var out = [];
+        var dows = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+        var mons = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        var now = new Date();
+        for (var i = 0; i < count; i++) {
+          var d = new Date(now);
+          d.setDate(now.getDate() + i);
+          var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          out.push({
+            iso: iso,
+            dow: dows[d.getDay()],
+            dom: d.getDate(),
+            mon: mons[d.getMonth()],
+            label: d.getDate() + ' ' + mons[d.getMonth()] + ' ' + (d.getFullYear() + 543)
+          });
+        }
+        return out;
+      }
+
+      var daysList = getNextDays(10);
+      selectedDate = daysList[0].iso;
+
+      function getDateLabel(iso) {
+        var found = daysList.find(function (d) { return d.iso === iso; });
+        return found ? found.label : iso;
+      }
+
+      function renderSelectors() {
+        var profWrap = document.getElementById('professor-cards');
+        profWrap.innerHTML = PROFESSORS.map(function (p) {
+          return '<button type="button" class="select-card ' + (p.name === selectedProf ? 'active' : '') + '" data-prof="' + escapeHtml(p.name) + '">' +
+            '<strong>' + escapeHtml(p.name) + '</strong><span>' + escapeHtml(p.desc) + '</span></button>';
+        }).join('');
+        document.getElementById('select-professor').value = selectedProf;
+        document.getElementById('sum-prof').textContent = selectedProf;
+
+        var bWrap = document.getElementById('building-cards');
+        bWrap.innerHTML = BUILDINGS.map(function (b) {
+          return '<button type="button" class="select-card ' + (b.name === selectedBuilding ? 'active' : '') + '" data-building="' + escapeHtml(b.name) + '">' +
+            '<strong>' + escapeHtml(b.name) + '</strong><span>' + escapeHtml(b.desc) + '</span></button>';
+        }).join('');
+        document.getElementById('select-building').value = selectedBuilding;
+        document.getElementById('sum-building').textContent = selectedBuilding;
+      }
+
+      function renderDates() {
+        var strip = document.getElementById('date-strip');
+        strip.innerHTML = daysList.map(function (d) {
+          return '<button type="button" class="date-pill ' + (d.iso === selectedDate ? 'active' : '') + '" data-date="' + d.iso + '">' +
+            '<span class="dow">' + d.dow + '</span><span class="dom">' + d.dom + '</span><span class="mon">' + d.mon + '</span></button>';
+        }).join('');
+        document.getElementById('sum-date').textContent = getDateLabel(selectedDate);
+      }
+
+      function renderSlots() {
+        var grid = document.getElementById('slot-grid');
+        var taken = {};
+        bookings.forEach(function (b) {
+          if (b.status !== 'cancelled' && b.professor === selectedProf && b.date === selectedDate) {
+            taken[b.time] = true;
+          }
+        });
+        if (taken[selectedTime]) selectedTime = '';
+        grid.innerHTML = TIME_SLOTS.map(function (t) {
+          var isTaken = !!taken[t];
+          return '<button type="button" class="slot-btn ' + (t === selectedTime ? 'active' : '') + '" data-time="' + t + '" ' + (isTaken ? 'disabled' : '') + '>' +
+            '<span>' + t + '</span><small>' + (isTaken ? 'เต็มแล้ว' : 'ว่าง') + '</small></button>';
+        }).join('');
+        document.getElementById('sum-time').textContent = selectedTime ? selectedTime + ' น.' : '-';
+      }
+
+      function statusBadge(status) {
+        if (status === 'confirmed') return '<span class="status-badge status-confirmed">ตอบรับแล้ว</span>';
+        if (status === 'cancelled') return '<span class="status-badge status-cancelled">ยกเลิก</span>';
+        return '<span class="status-badge status-pending">รอยืนยัน</span>';
+      }
+
+      function renderLiveBoard() {
+        var tbody = document.getElementById('live-tbody');
+        if (!bookings.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">ยังไม่มีรายการจอง</td></tr>';
+          return;
+        }
+        tbody.innerHTML = bookings.slice().reverse().map(function (b) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(b.id) + '</strong></td>' +
+            '<td>' + escapeHtml(getDateLabel(b.date)) + ' · ' + escapeHtml(b.time) + '</td>' +
+            '<td>' + escapeHtml(b.professor) + '</td>' +
+            '<td>' + escapeHtml(b.building) + '</td>' +
+            '<td>' + escapeHtml(b.fullName) + '</td>' +
+            '<td>' + statusBadge(b.status) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderMyBookings() {
+        var q = (document.getElementById('search-booking-input').value || '').trim().toLowerCase();
+        var list = bookings.slice().reverse().filter(function (b) {
+          if (!q) {
+            return currentUser ? b.ownerUsername === currentUser.username : true;
+          }
+          return (b.id || '').toLowerCase().includes(q) ||
+            (b.studentId || '').toLowerCase().includes(q) ||
+            (b.fullName || '').toLowerCase().includes(q);
+        });
+        var tbody = document.getElementById('my-bookings-tbody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">ไม่พบรายการจอง</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(function (b) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(b.id) + '</strong></td>' +
+            '<td>' + escapeHtml(getDateLabel(b.date)) + '<br><small style="color:var(--text-muted);">' + escapeHtml(b.time) + ' น.</small></td>' +
+            '<td>' + escapeHtml(b.professor) + '<br><small style="color:var(--text-muted);">' + escapeHtml(b.building) + '</small></td>' +
+            '<td>' + escapeHtml(b.fullName) + '</td>' +
+            '<td>' + escapeHtml(b.topic) + '</td>' +
+            '<td>' + statusBadge(b.status) + '</td>' +
+            '<td><button type="button" class="btn btn-sm btn-soft" data-ticket="' + escapeHtml(b.id) + '">ดูตั๋ว</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAdminPanel() {
+        if (!isAdminOrDev()) return;
+        var total = bookings.length;
+        var pending = bookings.filter(function (b) { return b.status === 'pending'; }).length;
+        var confirmed = bookings.filter(function (b) { return b.status === 'confirmed'; }).length;
+        var cancelled = bookings.filter(function (b) { return b.status === 'cancelled'; }).length;
+        document.getElementById('admin-stats').innerHTML =
+          '<div class="stat-card"><span>ทั้งหมด</span><strong>' + total + '</strong></div>' +
+          '<div class="stat-card"><span>รอยืนยัน</span><strong style="color:#d97706;">' + pending + '</strong></div>' +
+          '<div class="stat-card"><span>ตอบรับแล้ว</span><strong style="color:#059669;">' + confirmed + '</strong></div>' +
+          '<div class="stat-card"><span>ยกเลิก</span><strong style="color:#dc2626;">' + cancelled + '</strong></div>';
+
+        var tbody = document.getElementById('admin-bookings-tbody');
+        if (!bookings.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">ยังไม่มีรายการจอง</td></tr>';
+          return;
+        }
+        tbody.innerHTML = bookings.slice().reverse().map(function (b) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(b.id) + '</strong></td>' +
+            '<td>' + escapeHtml(getDateLabel(b.date)) + '<br><small style="color:var(--text-muted);">' + escapeHtml(b.time) + ' น.</small></td>' +
+            '<td>' + escapeHtml(b.professor) + '<br><small style="color:var(--text-muted);">' + escapeHtml(b.building) + '</small></td>' +
+            '<td>' + escapeHtml(b.fullName) + ' (' + escapeHtml(b.studentId) + ')<br><small style="color:var(--text-muted);">' + escapeHtml(b.faculty) + '</small></td>' +
+            '<td>' + escapeHtml(b.topic) + '</td>' +
+            '<td>' + statusBadge(b.status) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-sm btn-success" data-status-id="' + escapeHtml(b.id) + '" data-status="confirmed" style="margin-right:4px;">ตอบรับ</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-status-id="' + escapeHtml(b.id) + '" data-status="cancelled">ยกเลิก</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAdminNotifications() {
+        if (!isAdminOrDev()) return;
+        var unread = adminNotifs.filter(function (n) { return !n.read; }).length;
+        var badge = document.getElementById('bell-badge');
+        var tabCount = document.getElementById('tab-notif-count');
+        if (unread > 0) {
+          badge.textContent = unread;
+          badge.classList.remove('hidden');
+          tabCount.textContent = '(' + unread + ')';
+        } else {
+          badge.classList.add('hidden');
+          tabCount.textContent = '';
+        }
+
+        var html = adminNotifs.length
+          ? adminNotifs.slice().reverse().map(function (n) {
+              return '<div class="notif-dd-item ' + (n.read ? '' : 'unread') + '" data-read-notif="' + escapeHtml(n.id) + '">' +
+                '<div style="font-size:0.86rem;font-weight:600;color:var(--text);">' + escapeHtml(n.title) + '</div>' +
+                '<div style="font-size:0.82rem;color:var(--text-secondary);">' + escapeHtml(n.message) + '</div>' +
+                '<div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">' + escapeHtml(n.timeLabel) + '</div>' +
+              '</div>';
+            }).join('')
+          : '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.86rem;">ยังไม่มีการแจ้งเตือน</div>';
+
+        document.getElementById('notif-dd-list').innerHTML = html;
+        document.getElementById('admin-notif-list').innerHTML = html;
+      }
+
+      function openTicketModal(bookingId) {
+        var b = bookings.find(function (x) { return x.id === bookingId; });
+        if (!b) return;
+        document.getElementById('ticket-content').innerHTML =
+          '<div class="summary-row"><span>รหัสคิว</span><strong>' + escapeHtml(b.id) + '</strong></div>' +
+          '<div class="summary-row"><span>สถานะ</span><strong>' + statusBadge(b.status) + '</strong></div>' +
+          '<div class="summary-row"><span>อาจารย์</span><strong>' + escapeHtml(b.professor) + '</strong></div>' +
+          '<div class="summary-row"><span>สถานที่</span><strong>' + escapeHtml(b.building) + '</strong></div>' +
+          '<div class="summary-row"><span>วันเวลา</span><strong>' + escapeHtml(getDateLabel(b.date)) + ' · ' + escapeHtml(b.time) + ' น.</strong></div>' +
+          '<div class="summary-row"><span>ผู้เข้าพบ</span><strong>' + escapeHtml(b.fullName) + '</strong></div>' +
+          '<div class="summary-row"><span>หัวข้อ</span><strong>' + escapeHtml(b.topic) + '</strong></div>';
+        document.getElementById('ticket-modal').classList.add('open');
+      }
+
+      /* ================= ACTIONS ================= */
+      function updateBookingStatus(id, newStatus) {
+        if (!isAdminOrDev()) return;
+        var b = bookings.find(function (x) { return x.id === id; });
+        if (!b) return;
+        b.status = newStatus;
+        Storage.set(KEYS.BOOKINGS, bookings);
+
+        var ev = {
+          id: 'EV-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          bookingId: b.id,
+          ownerUsername: b.ownerUsername || 'guest',
+          newStatus: newStatus,
+          professor: b.professor,
+          dateLabel: getDateLabel(b.date),
+          time: b.time
+        };
+        seenUserEventIds[ev.id] = true;
+        Storage.set(KEYS.USER_NOTIFS, ev);
+        broadcast({ type: 'STATUS_UPDATED', event: ev });
+
+        showToast('อัปเดตสถานะสำเร็จ', b.id + ' → ' + (newStatus === 'confirmed' ? 'ตอบรับแล้ว' : 'ยกเลิก'), newStatus === 'confirmed' ? 'success' : 'danger');
+        renderSlots();
+        renderLiveBoard();
+        renderMyBookings();
+        renderAdminPanel();
+      }
+
+      function markAllAdminNotifsRead() {
+        adminNotifs.forEach(function (n) { n.read = true; });
+        Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+        broadcast({ type: 'NOTIFS_READ' });
+        renderAdminNotifications();
+      }
+
+      /* ================= EVENT LISTENERS ================= */
+      document.addEventListener('click', function (e) {
+        var navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          navigateTo(navBtn.getAttribute('data-nav'));
+          return;
+        }
+        var profCard = e.target.closest('[data-prof]');
+        if (profCard) {
+          selectedProf = profCard.getAttribute('data-prof');
+          renderSelectors();
+          renderSlots();
+          return;
+        }
+        var bCard = e.target.closest('[data-building]');
+        if (bCard) {
+          selectedBuilding = bCard.getAttribute('data-building');
+          renderSelectors();
+          return;
+        }
+        var dPill = e.target.closest('[data-date]');
+        if (dPill) {
+          selectedDate = dPill.getAttribute('data-date');
+          renderDates();
+          renderSlots();
+          return;
+        }
+        var sBtn = e.target.closest('[data-time]');
+        if (sBtn && !sBtn.disabled) {
+          selectedTime = sBtn.getAttribute('data-time');
+          renderSlots();
+          return;
+        }
+        var tBtn = e.target.closest('[data-ticket]');
+        if (tBtn) {
+          openTicketModal(tBtn.getAttribute('data-ticket'));
+          return;
+        }
+        var stBtn = e.target.closest('[data-status-id]');
+        if (stBtn) {
+          updateBookingStatus(stBtn.getAttribute('data-status-id'), stBtn.getAttribute('data-status'));
+          return;
+        }
+        var tabBtn = e.target.closest('[data-admin-tab]');
+        if (tabBtn) {
+          activeAdminTab = tabBtn.getAttribute('data-admin-tab');
+          document.querySelectorAll('[data-admin-tab]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-admin-tab') === activeAdminTab);
+          });
+          document.getElementById('admin-panel-bookings').classList.toggle('hidden', activeAdminTab !== 'bookings');
+          document.getElementById('admin-panel-notifications').classList.toggle('hidden', activeAdminTab !== 'notifications');
+          return;
+        }
+        var rn = e.target.closest('[data-read-notif]');
+        if (rn && isAdminOrDev()) {
+          var id = rn.getAttribute('data-read-notif');
+          var found = adminNotifs.find(function (n) { return n.id === id; });
+          if (found) {
+            found.read = true;
+            Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+            renderAdminNotifications();
+          }
+          return;
+        }
+        if (!e.target.closest('#notif-wrap')) {
+          document.getElementById('notif-dropdown').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('select-professor').addEventListener('change', function (e) {
+        selectedProf = e.target.value;
+        renderSelectors();
+        renderSlots();
+      });
+
+      document.getElementById('select-building').addEventListener('change', function (e) {
+        selectedBuilding = e.target.value;
+        renderSelectors();
+      });
+
+      document.getElementById('bell-btn').addEventListener('click', function () {
+        if (!isAdminOrDev()) return;
+        document.getElementById('notif-dropdown').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-mark-all-read').addEventListener('click', markAllAdminNotifsRead);
+      document.getElementById('btn-admin-mark-all').addEventListener('click', markAllAdminNotifsRead);
+      document.getElementById('btn-search-booking').addEventListener('click', renderMyBookings);
+      document.getElementById('btn-close-ticket').addEventListener('click', function () {
+        document.getElementById('ticket-modal').classList.remove('open');
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', function () {
+        currentUser = null;
+        Storage.set(KEYS.SESSION, null);
+        document.getElementById('toast-stack').innerHTML = '';
+        updateAuthUI();
+        navigateTo('booking');
+        showToast('ออกจากระบบแล้ว', 'ขอบคุณที่ใช้งาน TSU Connect', 'info');
+      });
+
+      // Booking Form
+      document.getElementById('booking-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var err = document.getElementById('booking-error');
+        err.classList.remove('show');
+
+        var fullName = document.getElementById('book-name').value.trim();
+        var studentId = document.getElementById('book-student-id').value.trim();
+        var faculty = document.getElementById('book-faculty').value.trim();
+        var topic = document.getElementById('book-topic').value.trim();
+        var note = document.getElementById('book-note').value.trim();
+
+        if (!selectedTime) {
+          err.textContent = 'กรุณาเลือกช่วงเวลาที่ว่างก่อนกดยืนยัน';
+          err.classList.add('show');
+          return;
+        }
+        if (!fullName || !studentId || !faculty || !topic) {
+          err.textContent = 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน';
+          err.classList.add('show');
+          return;
+        }
+
+        var id = 'TSU-' + (1001 + bookings.length);
+        var owner = currentUser ? currentUser.username : 'guest';
+        var item = {
+          id: id,
+          professor: selectedProf,
+          building: selectedBuilding,
+          date: selectedDate,
+          time: selectedTime,
+          fullName: fullName,
+          studentId: studentId,
+          faculty: faculty,
+          topic: topic,
+          note: note,
+          ownerUsername: owner,
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        };
+
+        bookings.push(item);
+        Storage.set(KEYS.BOOKINGS, bookings);
+        if (owner === 'guest') Storage.set('tsu_last_guest_booking_id', id);
+
+        var now = new Date();
+        var notif = {
+          id: 'N-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          bookingId: id,
+          title: 'การจองใหม่ ' + id,
+          message: fullName + ' จอง ' + selectedProf + ' (' + selectedBuilding + ') วันที่ ' + getDateLabel(selectedDate) + ' เวลา ' + selectedTime + ' น.',
+          timeLabel: now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.',
+          read: false
+        };
+        adminNotifs.push(notif);
+        seenAdminNotifIds[notif.id] = true;
+        Storage.set(KEYS.ADMIN_NOTIFS, adminNotifs);
+
+        broadcast({ type: 'NEW_BOOKING', booking: item, notif: notif });
+
+        showToast('จองคิวสำเร็จ!', id + ' · ' + selectedProf + ' (' + getDateLabel(selectedDate) + ' ' + selectedTime + ' น.)', 'success');
+        if (isAdminOrDev()) {
+          playChime();
+          renderAdminNotifications();
+          renderAdminPanel();
+        }
+
+        document.getElementById('book-topic').value = '';
+        document.getElementById('book-note').value = '';
+        selectedTime = '';
+        renderSlots();
+        renderLiveBoard();
+        openTicketModal(id);
+      });
+
+      // Login Form
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var err = document.getElementById('login-error');
+        err.classList.remove('show');
+
+        var username = document.getElementById('login-username').value.trim();
+        var password = document.getElementById('login-password').value;
+
+        if (!username || !password) {
+          err.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน';
+          err.classList.add('show');
+          return;
+        }
+
+        ensurePrivilegedAccounts();
+        var users = Storage.get(KEYS.USERS, []);
+        var user = users.find(function (u) { return u.username === username; });
+        if (!user || hashPassword(password, user.salt) !== user.passwordHash) {
+          err.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+          err.classList.add('show');
+          return;
+        }
+
+        currentUser = {
+          username: user.username,
+          role: user.role,
+          fullName: user.fullName,
+          studentId: user.studentId,
+          faculty: user.faculty
+        };
+        Storage.set(KEYS.SESSION, currentUser);
+        document.getElementById('login-password').value = '';
+        updateAuthUI();
+        if (isAdminOrDev()) {
+          adminNotifs.forEach(function (n) { seenAdminNotifIds[n.id] = true; });
+          navigateTo('admin');
+        } else {
+          navigateTo('booking');
+        }
+        showToast('เข้าสู่ระบบสำเร็จ', 'ยินดีต้อนรับ ' + currentUser.fullName, 'success');
+      });
+
+      // Register Form
+      document.getElementById('register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var err = document.getElementById('reg-error');
+        var ok = document.getElementById('reg-success');
+        err.classList.remove('show');
+        ok.classList.remove('show');
+
+        var username = document.getElementById('reg-username').value.trim();
+        var password = document.getElementById('reg-password').value;
+        var fullName = document.getElementById('reg-fullname').value.trim();
+        var studentId = document.getElementById('reg-student-id').value.trim();
+        var faculty = document.getElementById('reg-faculty').value.trim();
+
+        if (!username || !password || !fullName || !studentId || !faculty) {
+          err.textContent = 'กรุณากรอกข้อมูลให้ครบทุกช่อง';
+          err.classList.add('show');
+          return;
+        }
+        if (password.length < 4) {
+          err.textContent = 'รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร';
+          err.classList.add('show');
+          return;
+        }
+
+        var users = Storage.get(KEYS.USERS, []);
+        if (users.some(function (u) { return u.username.toLowerCase() === username.toLowerCase(); })) {
+          err.textContent = 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น';
+          err.classList.add('show');
+          return;
+        }
+
+        var salt = 'usr_' + Date.now();
+        users.push({
+          username: username,
+          role: 'member',
+          fullName: fullName,
+          studentId: studentId,
+          faculty: faculty,
+          salt: salt,
+          passwordHash: hashPassword(password, salt)
+        });
+        Storage.set(KEYS.USERS, users);
+        ok.textContent = 'สมัครสมาชิกสำเร็จ! สามารถเข้าสู่ระบบได้ทันที';
+        ok.classList.add('show');
+        document.getElementById('register-form').reset();
+      });
+
+      // CSV Export
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        if (!isAdminOrDev()) return;
+        var rows = [['รหัสคิว', 'วันที่', 'เวลา', 'อาจารย์', 'ตึก', 'ชื่อ-นามสกุล', 'รหัสนิสิต', 'คณะ', 'หัวข้อ', 'สถานะ']];
+        bookings.forEach(function (b) {
+          rows.push([b.id, getDateLabel(b.date), b.time, b.professor, b.building, b.fullName, b.studentId, b.faculty, b.topic, b.status]);
+        });
+        var csv = '\uFEFF' + rows.map(function (r) {
+          return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tsu-bookings.csv';
+        a.click();
+      });
+
+      // Passive touch feedback
+      document.addEventListener('touchstart', function (e) {
+        var btn = e.target.closest('button');
+        if (btn && !btn.disabled) btn.classList.add('is-touch-active');
+      }, { passive: true });
+      document.addEventListener('touchend', function () {
+        document.querySelectorAll('.is-touch-active').forEach(function (el) {
+          el.classList.remove('is-touch-active');
+        });
+      }, { passive: true });
+
+      /* ================= INIT ================= */
+      ensurePrivilegedAccounts();
+      adminNotifs.forEach(function (n) { seenAdminNotifIds[n.id] = true; });
+      renderSelectors();
+      renderDates();
+      renderSlots();
+      renderLiveBoard();
+      updateAuthUI();
+    })();
+  </script>
+
+  <!-- Firebase Firestore Real-Time Cloud Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQrHkjd9_HI6HZdBvnYRZmgTj2eE4i24k",
+      authDomain: "tsu-booking.firebaseapp.com",
+      projectId: "tsu-booking",
+      storageBucket: "tsu-booking.firebasestorage.app",
+      messagingSenderId: "929065328276",
+      appId: "1:929065328276:web:f695515b1151e6b0f65e81",
+      measurementId: "G-BGFJ1EH54H"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let isApplyingRemote = false;
+
+    const qBookings = query(collection(db, "bookings"), orderBy("createdAt", "asc"));
+    onSnapshot(qBookings, (snapshot) => {
+      const cloudBookings = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data && data.id) cloudBookings.push(data);
+      });
+      isApplyingRemote = true;
+      localStorage.setItem("tsu_bookings_v5", JSON.stringify(cloudBookings));
+      isApplyingRemote = false;
+      window.dispatchEvent(new StorageEvent("storage", { key: "tsu_bookings_v5" }));
+    });
+
+    const qNotifs = query(collection(db, "admin_notifications"), orderBy("id", "asc"));
+    onSnapshot(qNotifs, (snapshot) => {
+      const cloudNotifs = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data && data.id) cloudNotifs.push(data);
+      });
+      isApplyingRemote = true;
+      localStorage.setItem("tsu_admin_notifs_v5", JSON.stringify(cloudNotifs));
+      isApplyingRemote = false;
+      window.dispatchEvent(new StorageEvent("storage", { key: "tsu_admin_notifs_v5" }));
+    });
+
+    onSnapshot(doc(db, "latest_events", "status_update"), (docSnap) => {
+      if (!docSnap.exists()) return;
+      const ev = docSnap.data();
+      if (!ev || !ev.id) return;
+      isApplyingRemote = true;
+      localStorage.setItem("tsu_user_notifs_v5", JSON.stringify(ev));
+      isApplyingRemote = false;
+      window.dispatchEvent(new StorageEvent("storage", { key: "tsu_user_notifs_v5" }));
+    });
+
+    const originalSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (key, value) {
+      originalSetItem(key, value);
+      if (isApplyingRemote) return;
+
+      try {
+        if (key === "tsu_bookings_v5") {
+          const list = JSON.parse(value || "[]");
+          const latest = list[list.length - 1];
+          if (latest && latest.id) {
+            setDoc(doc(db, "bookings", latest.id), latest, { merge: true });
+          }
+        } else if (key === "tsu_admin_notifs_v5") {
+          const list = JSON.parse(value || "[]");
+          const latest = list[list.length - 1];
+          if (latest && latest.id) {
+            setDoc(doc(db, "admin_notifications", latest.id), latest, { merge: true });
+          }
+        } else if (key === "tsu_user_notifs_v5") {
+          const ev = JSON.parse(value || "null");
+          if (ev && ev.id) {
+            setDoc(doc(db, "latest_events", "status_update"), ev, { merge: true });
+          }
+        }
+      } catch (err) {
+        console.warn("Firestore sync skipped:", err);
+      }
+    };
+  </script>
+</body>
+</html>
